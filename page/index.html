@@ -4,7 +4,7 @@
      projects kept in this browser (the shared IndexedDB "minoarc", see
      docs/projects.md), makes, renames and deletes them, exports and imports
      whole projects as .rprj files, and opens their files in the tracker and
-     sprites pages. `npm run build` (scripts/build.mjs) builds it into one
+     Pixel pages. `npm run build` (scripts/build.mjs) builds it into one
      self-contained file, dist/index.html. -->
 <html lang="en">
 <head>
@@ -146,7 +146,7 @@
   <button class="q" data-help="import" aria-label="About project files">?</button>
   <span class="grow"></span>
   <a class="btn" id="go-tracker" target="minoarc-tracker" title="Open the tracker, the song editor">Tracker ↗</a>
-  <a class="btn" id="go-sprites" target="minoarc-sprites" title="Open sprites, the sprite and tile editor">Sprites ↗</a>
+  <a class="btn" id="go-pixel" target="minoarc-pixel" title="Open Pixel, the sprite and tile editor">Pixel ↗</a>
   <div class="sep"></div>
   <button id="help-open" title="How the studio works (F1)">Help</button>
 </header>
@@ -210,7 +210,7 @@
   <h3>Minoarc studio</h3>
   <div class="body">
     <p>The studio keeps track of your Minoarc <b>projects</b>. A project is a named folder of work, kept in this browser: the songs you make in the
-      <a id="h-tracker" target="minoarc-tracker">tracker</a> and the graphics you make in <a id="h-sprites" target="minoarc-sprites">sprites</a>.
+      <a id="h-tracker" target="minoarc-tracker">tracker</a> and the graphics you make in <a id="h-pixel" target="minoarc-pixel">Pixel</a>.
       Every Minoarc page on minoarc.com sees the same projects.</p>
     <h4>Projects</h4>
     <p><b>New project</b> makes an empty one. Pick a project on the left to see its files. <b>Rename</b> changes its name; <b>Delete</b> removes it

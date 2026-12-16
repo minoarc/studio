@@ -9,7 +9,7 @@ Space game.rprj
 ├── minoarc-project.json      the project and its file list
 ├── songs/title.rsng          kind "song"     (tracker)
 ├── songs/boss.rsng
-└── graphics/hero.rgfx        kind "graphics" (Pixel)
+└── graphics/hero.rgfx        kind "graphics" (Pixels)
 ```
 
 Files of a kind the studio does not know are kept in a folder named after

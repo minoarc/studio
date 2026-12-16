@@ -182,29 +182,11 @@
     M.listFiles(current.id).then((list) => { if (current && current.id === id) { files = list.sort((a, b) => a.created - b.created); drawProject(); } }).catch(fail);
   }
 
-  // ---------------------------------------------------------------- disk
-  function download(bytes, name) {
-    const url = URL.createObjectURL(new Blob([bytes], { type: 'application/octet-stream' }));
-    const a = document.createElement('a');
-    a.href = url; a.download = name;
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 10000);
-  }
-  // Saves through the browser's save dialog where it has one; false when the person cancels.
+  // ---------------------------------------------------------------- disk (lib/minoarc-files.js)
+  const download = (bytes, name) => MinoarcFiles.download(bytes, name);
+  // Saves through the browser's save dialog where it has one (else a download); false when the person cancels.
   async function saveToDisk(bytes, name) {
-    if (window.showSaveFilePicker) {
-      try {
-        const h = await window.showSaveFilePicker({ suggestedName: name, types: [{ description: 'Minoarc project', accept: { 'application/zip': [P.EXT] } }] });
-        const w = await h.createWritable();
-        await w.write(bytes); await w.close();
-        return true;
-      } catch (e) {
-        if (e && e.name === 'AbortError') return false;
-        if (!(e && e.name === 'SecurityError')) throw e;
-      }
-    }
-    download(bytes, name);
-    return true;
+    return !!(await MinoarcFiles.save(bytes, { name, description: 'Minoarc project', accept: { 'application/zip': [P.EXT] } }));
   }
 
   // ---------------------------------------------------------------- actions (also the API)
@@ -477,16 +459,7 @@
   document.addEventListener('keydown', (e) => { if (e.key === 'F1') { e.preventDefault(); help.open ? help.close() : help.showModal(); } });
 
   // Dropping files: a project file is imported; songs and graphics go into the open project.
-  let dragDepth = 0;
-  const hasFiles = (e) => e.dataTransfer && [...e.dataTransfer.types].includes('Files');
-  document.addEventListener('dragenter', (e) => { if (hasFiles(e)) { dragDepth++; $('drop').hidden = false; } });
-  document.addEventListener('dragleave', () => { if (--dragDepth <= 0) { dragDepth = 0; $('drop').hidden = true; } });
-  document.addEventListener('dragover', (e) => { if (hasFiles(e)) e.preventDefault(); });
-  document.addEventListener('drop', run(async (e) => {
-    if (!hasFiles(e)) return;
-    e.preventDefault();
-    dragDepth = 0; $('drop').hidden = true;
-    const list = [...e.dataTransfer.files];
+  MinoarcFiles.onDrop(run(async (list) => {
     const proj = list.filter((f) => /\.(rprj|zip)$/i.test(f.name)), rest = list.filter((f) => !proj.includes(f));
     for (const f of proj) await askImport(f);
     if (rest.length) {
@@ -495,7 +468,7 @@
       await reload();
       status(`Added ${plural(r.added, 'file')} to ${current.name}.` + (r.skipped.length ? ` Left out (not .rsng or .rgfx): ${r.skipped.join(', ')}.` : ''), r.skipped.length > 0);
     }
-  }));
+  }), { onEnter: () => { $('drop').hidden = false; }, onLeave: () => { $('drop').hidden = true; } });
 
   // Other tabs (Voices, Pixels, another studio) change the store: redraw.
   M.listen(() => reload());

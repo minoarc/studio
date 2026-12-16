@@ -15,13 +15,8 @@
   // (a page served from elsewhere has its own browser storage, so its projects
   // are not the live site's).
   const ON_SITE = location.hostname === 'minoarc.com';
-  const SITE = ON_SITE ? location.origin + '/' : 'https://minoarc.com/';
-  function appUrl(kind, project, file) {
-    const k = KINDS[kind], u = new URL(k.app + '/', SITE);
-    if (project) u.searchParams.set('project', project);
-    if (file) u.searchParams.set(k.param, file);
-    return u.href;
-  }
+  const SITE = ON_SITE ? location.origin + '/' : MinoarcKinds.MINOARC_SITE;
+  const appUrl = (kind, project, file) => MinoarcKinds.appUrl(kind, { project, file, site: SITE });   // lib/kinds.mjs
 
   // ---------------------------------------------------------------- state
   let projects = [], counts = new Map(), current = null, files = [];

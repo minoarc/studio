@@ -9,6 +9,7 @@ import assert from 'assert/strict';
 import { fileURLToPath } from 'url';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
+globalThis.MinoarcKinds = await import('../lib/kinds.mjs');
 await import('../lib/zip.js');
 await import('../src/rprj.js');
 const Z = globalThis.MinoarcZip, P = globalThis.MinoarcProjectFile;
@@ -159,9 +160,9 @@ await test('kinds and file names', () => {
 // ---------------------------------------------------------------- build and library
 await test('the build fills every placeholder and ends no script early', () => {
   const html = build();
-  for (const m of ['/*MINOARC_STORE*/', '/*MINOARC_ZIP*/', '/*MINOARC_BASE64*/', '/*MINOARC_FILES*/', '/*RPRJ_JS*/', '/*APP_JS*/', '<!--FAVICON-->', '<!--LOGO-->']) assert.ok(!html.includes(m), m);
-  for (const g of ['globalThis.MinoarcStore', 'globalThis.MinoarcZip', 'globalThis.MinoarcBase64', 'globalThis.MinoarcFiles', 'globalThis.MinoarcProjectFile', 'document.minoarc.studio']) assert.ok(html.includes(g), g);
-  assert.equal((html.match(/<\/script>/g) || []).length, 6);
+  for (const m of ['/*MINOARC_STORE*/', '/*MINOARC_ZIP*/', '/*MINOARC_BASE64*/', '/*MINOARC_KINDS*/', '/*MINOARC_FILES*/', '/*RPRJ_JS*/', '/*APP_JS*/', '<!--FAVICON-->', '<!--LOGO-->']) assert.ok(!html.includes(m), m);
+  for (const g of ['globalThis.MinoarcStore', 'globalThis.MinoarcZip', 'globalThis.MinoarcBase64', 'globalThis.MinoarcKinds', 'globalThis.MinoarcFiles', 'globalThis.MinoarcProjectFile', 'document.minoarc.studio']) assert.ok(html.includes(g), g);
+  assert.equal((html.match(/<\/script>/g) || []).length, 7);
 });
 
 await test('a shared ES module becomes a classic script with one global', async () => {

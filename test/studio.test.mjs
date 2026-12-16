@@ -159,9 +159,9 @@ await test('kinds and file names', () => {
 // ---------------------------------------------------------------- build and library
 await test('the build fills every placeholder and ends no script early', () => {
   const html = build();
-  for (const m of ['/*MINOARC_STORE*/', '/*MINOARC_ZIP*/', '/*MINOARC_BASE64*/', '/*RPRJ_JS*/', '/*APP_JS*/', '<!--FAVICON-->', '<!--LOGO-->']) assert.ok(!html.includes(m), m);
-  for (const g of ['globalThis.MinoarcStore', 'globalThis.MinoarcZip', 'globalThis.MinoarcBase64', 'globalThis.MinoarcProjectFile', 'document.minoarc.studio']) assert.ok(html.includes(g), g);
-  assert.equal((html.match(/<\/script>/g) || []).length, 5);
+  for (const m of ['/*MINOARC_STORE*/', '/*MINOARC_ZIP*/', '/*MINOARC_BASE64*/', '/*MINOARC_FILES*/', '/*RPRJ_JS*/', '/*APP_JS*/', '<!--FAVICON-->', '<!--LOGO-->']) assert.ok(!html.includes(m), m);
+  for (const g of ['globalThis.MinoarcStore', 'globalThis.MinoarcZip', 'globalThis.MinoarcBase64', 'globalThis.MinoarcFiles', 'globalThis.MinoarcProjectFile', 'document.minoarc.studio']) assert.ok(html.includes(g), g);
+  assert.equal((html.match(/<\/script>/g) || []).length, 6);
 });
 
 await test('a shared ES module becomes a classic script with one global', async () => {

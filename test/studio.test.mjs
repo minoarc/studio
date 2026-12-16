@@ -153,7 +153,7 @@ await test('kinds and file names', () => {
   assert.equal(P.safeFileName('...', 'x'), 'x');
   assert.equal(P.projectFileName({ name: 'My: game?' }), 'My_ game_.rprj');
   assert.equal(P.KINDS.song.app, 'tracker');
-  assert.equal(P.KINDS.graphics.app, 'pixel');
+  assert.equal(P.KINDS.graphics.app, 'pixels');
 });
 
 // ---------------------------------------------------------------- build and library

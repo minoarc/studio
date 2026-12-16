@@ -7,7 +7,7 @@ writes it with **Export** and reads it with **Import**. Any zip tool can open it
 ```
 Space game.rprj
 ├── minoarc-project.json      the project and its file list
-├── songs/title.rsng          kind "song"     (tracker)
+├── songs/title.rsng          kind "song"     (Voices)
 ├── songs/boss.rsng
 └── graphics/hero.rgfx        kind "graphics" (Pixels)
 ```

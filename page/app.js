@@ -9,7 +9,7 @@
   'use strict';
   const M = globalThis.MinoarcStore, P = globalThis.MinoarcProjectFile, KINDS = P.KINDS;
   const $ = (id) => document.getElementById(id);
-  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const T = globalThis.MinoarcText, esc = T.escapeHtml;   // lib/text.mjs
 
   // The other Minoarc pages: beside this one on minoarc.com, else the live site
   // (a page served from elsewhere has its own browser storage, so its projects
@@ -42,20 +42,7 @@
   }
   const fail = (e) => status(e && e.message ? e.message : String(e), true);
 
-  const plural = (n, one, many) => `${n} ${n === 1 ? one : many || one + 's'}`;
-  function size(n) {
-    if (n < 1024) return n + ' B';
-    if (n < 1024 * 1024) return (n / 1024).toFixed(n < 10240 ? 1 : 0) + ' KB';
-    return (n / 1024 / 1024).toFixed(1) + ' MB';
-  }
-  function ago(ms) {
-    const s = Math.max(0, (Date.now() - ms) / 1000);
-    if (s < 60) return 'just now';
-    if (s < 3600) return Math.floor(s / 60) + ' min ago';
-    if (s < 86400) return Math.floor(s / 3600) + ' h ago';
-    if (s < 86400 * 30) return Math.floor(s / 86400) + ' d ago';
-    return new Date(ms).toLocaleDateString();
-  }
+  const plural = T.plural, size = T.formatSize, ago = (ms) => T.formatAgo(ms);
   const when = (ms) => new Date(ms).toLocaleString();
   function kindsText(c) {
     const parts = Object.keys(KINDS).filter((k) => c[k]).map((k) => plural(c[k], KINDS[k].label.toLowerCase(), KINDS[k].plural.toLowerCase()));

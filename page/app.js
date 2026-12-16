@@ -503,8 +503,8 @@
   // ---------------------------------------------------------------- the API: document.minoarc.studio
   const fileInfo = (f) => ({ id: f.id, kind: f.kind, name: f.name, fileName: f.fileName, size: f.bytes ? f.bytes.length : 0, dirty: !!f.dirty, created: f.created, updated: f.updated });
   const need = (v, what) => { if (typeof v !== 'string' || !v.trim()) throw new Error(`${what} is required (a string).`); return v.trim(); };
-  const toB64 = (b) => { let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000)); return btoa(s); };
-  const fromB64 = (s) => Uint8Array.from(atob(need(s, 'data')), (c) => c.charCodeAt(0));
+  const toB64 = MinoarcBase64.bytesToBase64;                    // lib/base64.mjs
+  const fromB64 = (s) => MinoarcBase64.base64ToBytes(need(s, 'data'), 'data');
   const api = {
     async listProjects() {
       const list = await M.listProjects();

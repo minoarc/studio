@@ -15,7 +15,7 @@
   // extension, and the Minoarc page that edits them (its folder on
   // minoarc.com and the address parameter that names the file).
   const KINDS = {
-    song: { label: 'Song', plural: 'Songs', folder: 'songs', ext: '.rsng', app: 'tracker', appName: 'Tracker', param: 'song' },
+    song: { label: 'Song', plural: 'Songs', folder: 'songs', ext: '.rsng', app: 'voices', appName: 'Voices', param: 'song' },
     graphics: { label: 'Graphics', plural: 'Graphics', folder: 'graphics', ext: '.rgfx', app: 'pixels', appName: 'Pixels', param: 'graphics' },
   };
 

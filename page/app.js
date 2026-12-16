@@ -126,7 +126,7 @@
       c.innerHTML = `<div class="empty">
         <h3>${projects.length ? 'Pick a project' : 'No projects yet'}</h3>
         <p>${projects.length ? 'Choose a project on the left to see its songs and graphics, or start a new one.'
-          : 'A project keeps the songs you make in the tracker and the graphics you make in Pixels together, in this browser.'}</p>
+          : 'A project keeps the songs you make in Voices and the graphics you make in Pixels together, in this browser.'}</p>
         ${view.project ? `<p class="meta">There is no project ${esc(view.project)} in this browser.</p>` : ''}
         <div class="row"><button class="add primary" data-act="new">New project</button><button class="add" data-act="import">Import…</button></div>
       </div>`;
@@ -159,7 +159,7 @@
         <table class="files">
           <thead><tr><th>Kind</th><th>Name</th><th>File</th><th>Size</th><th>Changed</th><th></th></tr></thead>
           <tbody>${shown.length ? shown.map(fileRow).join('')
-            : `<tr class="none"><td colspan="6">${files.length ? 'No files of the ticked kinds.' : 'No files yet: open the project in the tracker or Pixels, or add files from disk.'}</td></tr>`}</tbody>
+            : `<tr class="none"><td colspan="6">${files.length ? 'No files of the ticked kinds.' : 'No files yet: open the project in Voices or Pixels, or add files from disk.'}</td></tr>`}</tbody>
         </table>
       </div>`;
     if (kindsOpen) $('kinds').open = true;
@@ -470,7 +470,7 @@
     drawProject();
   });
 
-  for (const [id, kind] of [['go-tracker', 'song'], ['go-pixels', 'graphics'], ['h-tracker', 'song'], ['h-pixels', 'graphics']]) $(id).href = appUrl(kind);
+  for (const [id, kind] of [['go-voices', 'song'], ['go-pixels', 'graphics'], ['h-voices', 'song'], ['h-pixels', 'graphics']]) $(id).href = appUrl(kind);
   const help = $('help');
   $('help-open').onclick = () => help.showModal();
   $('help-close').onclick = () => help.close();
@@ -497,7 +497,7 @@
     }
   }));
 
-  // Other tabs (the tracker, Pixels, another studio) change the store: redraw.
+  // Other tabs (Voices, Pixels, another studio) change the store: redraw.
   M.listen(() => reload());
 
   // ---------------------------------------------------------------- the API: document.minoarc.studio

@@ -2,29 +2,20 @@
 // Minoarc project files (.rprj): a whole browser project, its songs, graphics
 // and any later kinds, in one zip archive, for moving a project to another
 // browser or machine or keeping a copy on disk (docs/projects.md, "Project
-// files"). Needs MinoarcZip (lib/zip.js).
+// files"). Needs MinoarcZip (lib/zip.js) and MinoarcKinds (lib/kinds.mjs, the
+// file kinds, which the build inlines as that global).
 // A classic script: it sets globalThis.MinoarcProjectFile. It runs in browsers
-// and in Node 24 (import lib/zip.js and then this file for their side effects).
+// and in Node 24 (set globalThis.MinoarcKinds to lib/kinds.mjs, import
+// lib/zip.js, then this file).
 
 (function () {
   'use strict';
   const FORMAT = 'minoarc-project', VERSION = 1, MANIFEST = 'minoarc-project.json', EXT = '.rprj';
   const ID = /^[0-9a-z]{8}$/, KIND = /^[a-z][a-z0-9-]{0,31}$/;
 
-  // The kinds this page knows: where they live in an archive, their file
-  // extension, and the Minoarc page that edits them (its folder on
-  // minoarc.com and the address parameter that names the file).
-  const KINDS = {
-    song: { label: 'Song', plural: 'Songs', folder: 'songs', ext: '.rsng', app: 'voices', appName: 'Voices', param: 'song' },
-    graphics: { label: 'Graphics', plural: 'Graphics', folder: 'graphics', ext: '.rgfx', app: 'pixels', appName: 'Pixels', param: 'graphics' },
-  };
-
-  // The kind of a file on disk, from its extension, or null.
-  function kindOfFileName(name) {
-    const n = String(name).toLowerCase();
-    for (const [kind, k] of Object.entries(KINDS)) if (n.endsWith(k.ext)) return kind;
-    return null;
-  }
+  // The kinds: where they live in an archive, their file extension, and the
+  // Minoarc page that edits them (lib/kinds.mjs, shared by every page).
+  const { KINDS, kindOfFileName } = globalThis.MinoarcKinds;
 
   // A plain file name: no folders, no control characters, not empty.
   function safeFileName(name, fallback) {

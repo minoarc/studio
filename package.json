@@ -2,7 +2,7 @@
   "name": "minoarc-studio",
   "version": "0.1.0",
   "private": true,
-  "description": "Minoarc studio: the project manager for the Minoarc pages. Make, rename, delete, export and import projects kept in the browser, and open their songs and graphics in the tracker and sprites",
+  "description": "Minoarc studio: the project manager for the Minoarc pages. Make, rename, delete, export and import projects kept in the browser, and open their songs and graphics in the tracker and Pixel",
   "license": "GPL-3.0-only",
   "type": "module",
   "engines": { "node": ">=24.22.1" },

@@ -8,9 +8,9 @@ uploaded.
 
 - Make, rename and delete **projects**: named folders that hold songs from the
   [tracker](https://minoarc.com/tracker/) and graphics from
-  [sprites](https://minoarc.com/sprites/).
+  [Pixel](https://minoarc.com/pixel/).
 - See each project's files and **open** them in the page that edits them
-  (`/tracker/?project=…&song=…`, `/sprites/?project=…&graphics=…`).
+  (`/tracker/?project=…&song=…`, `/pixel/?project=…&graphics=…`).
 - **Export** a whole project as one `.rprj` file (a zip archive) and
   **import** it again, here or in another browser ([docs/rprj.md](docs/rprj.md)).
 - Add `.rsng` and `.rgfx` files from disk, download single files.

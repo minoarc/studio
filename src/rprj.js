@@ -16,7 +16,7 @@
   // minoarc.com and the address parameter that names the file).
   const KINDS = {
     song: { label: 'Song', plural: 'Songs', folder: 'songs', ext: '.rsng', app: 'tracker', appName: 'Tracker', param: 'song' },
-    graphics: { label: 'Graphics', plural: 'Graphics', folder: 'graphics', ext: '.rgfx', app: 'sprites', appName: 'Sprites', param: 'graphics' },
+    graphics: { label: 'Graphics', plural: 'Graphics', folder: 'graphics', ext: '.rgfx', app: 'pixel', appName: 'Pixel', param: 'graphics' },
   };
 
   // The kind of a file on disk, from its extension, or null.

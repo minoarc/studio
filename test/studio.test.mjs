@@ -159,9 +159,19 @@ await test('kinds and file names', () => {
 // ---------------------------------------------------------------- build and library
 await test('the build fills every placeholder and ends no script early', () => {
   const html = build();
-  for (const m of ['/*MINOARC_STORE*/', '/*MINOARC_ZIP*/', '/*RPRJ_JS*/', '/*APP_JS*/', '<!--FAVICON-->', '<!--LOGO-->']) assert.ok(!html.includes(m), m);
-  for (const g of ['globalThis.MinoarcStore', 'globalThis.MinoarcZip', 'globalThis.MinoarcProjectFile', 'document.minoarc.studio']) assert.ok(html.includes(g), g);
-  assert.equal((html.match(/<\/script>/g) || []).length, 4);
+  for (const m of ['/*MINOARC_STORE*/', '/*MINOARC_ZIP*/', '/*MINOARC_BASE64*/', '/*RPRJ_JS*/', '/*APP_JS*/', '<!--FAVICON-->', '<!--LOGO-->']) assert.ok(!html.includes(m), m);
+  for (const g of ['globalThis.MinoarcStore', 'globalThis.MinoarcZip', 'globalThis.MinoarcBase64', 'globalThis.MinoarcProjectFile', 'document.minoarc.studio']) assert.ok(html.includes(g), g);
+  assert.equal((html.match(/<\/script>/g) || []).length, 5);
+});
+
+await test('a shared ES module becomes a classic script with one global', async () => {
+  const { moduleScript } = await import('../scripts/build.mjs');
+  const scope = {};
+  new Function('globalThis', moduleScript('lib/base64.mjs', 'MinoarcBase64'))(scope);
+  const B = scope.MinoarcBase64;
+  assert.deepEqual(Object.keys(B).sort(), ['base64ToBytes', 'bytesToBase64']);
+  assert.equal(B.bytesToBase64(new TextEncoder().encode('Minoarc')), Buffer.from('Minoarc').toString('base64'));
+  assert.deepEqual(Array.from(B.base64ToBytes('data:application/octet-stream;base64,QUJD')), [65, 66, 67]);
 });
 
 await test('lib/ matches the shared library folder', () => {

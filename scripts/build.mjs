@@ -6,7 +6,8 @@
 //
 // dist/index.html is page/index.html with the shared store and zip code
 // (lib/), the project file format (src/rprj.js) and the page (page/app.js)
-// inlined, each a classic script.
+// inlined, each a classic script. A shared ES module (lib/*.mjs) is inlined
+// as a classic script too, by moduleScript(), which sets one global.
 
 import fs from 'fs';
 import path from 'path';
@@ -15,13 +16,28 @@ import { fileURLToPath } from 'url';
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 
+// An ES module of the shared library (lib/*.mjs, no imports) as a classic
+// script that sets globalThis[name] to an object of its exports.
+export function moduleScript(file, name) {
+  const names = [];
+  const body = read(file).split('\n').map((line) => {
+    if (/^\s*import\b/.test(line)) throw new Error(`${file}: imports are not joined here: "${line.trim()}"`);
+    const m = /^export (function|const|let|class) (\w+)/.exec(line);
+    if (m) { names.push(m[2]); return line.slice('export '.length); }
+    if (/^\s*export\b/.test(line)) throw new Error(`${file}: "${line.trim()}" is not a form scripts/build.mjs can join`);
+    return line;
+  }).join('\n');
+  return `globalThis.${name} = (() => {\n'use strict';\n${body}\nreturn { ${names.join(', ')} };\n})();\n`;
+}
+
 // The page with its placeholders filled; </ is written <\/ so nothing ends a script early.
 export function build() {
   let html = read('page/index.html');
-  for (const [marker, file] of [['/*MINOARC_STORE*/', 'lib/minoarc-store.js'], ['/*MINOARC_ZIP*/', 'lib/zip.js'],
-    ['/*RPRJ_JS*/', 'src/rprj.js'], ['/*APP_JS*/', 'page/app.js']]) {
+  for (const [marker, text] of [['/*MINOARC_STORE*/', () => read('lib/minoarc-store.js')], ['/*MINOARC_ZIP*/', () => read('lib/zip.js')],
+    ['/*MINOARC_BASE64*/', () => moduleScript('lib/base64.mjs', 'MinoarcBase64')],
+    ['/*RPRJ_JS*/', () => read('src/rprj.js')], ['/*APP_JS*/', () => read('page/app.js')]]) {
     if (html.split(marker).length !== 2) throw new Error(`page/index.html must hold ${marker} once`);
-    html = html.replace(marker, () => read(file).replace(/<\//g, '<\\/'));
+    html = html.replace(marker, () => text().replace(/<\//g, '<\\/'));
   }
   return html;
 }

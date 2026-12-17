@@ -16,7 +16,7 @@ import { fileURLToPath } from 'url';
 import { copyLibrary, libName } from '../lib/build-tools.mjs';
 
 export const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
-export const FILES = ['browser/minoarc-store.js', 'browser/zip.js', 'core/base64.mjs', 'browser/minoarc-files.js', 'core/kinds.mjs', 'browser/minoarc-theme.css', 'core/text.mjs', 'core/tools.mjs', 'core/webmcp.mjs', 'node/build-tools.mjs', 'node/serve.mjs'];   // in the library's src/; lib/ keeps them flat
+export const FILES = ['browser/minoarc-store.js', 'browser/zip.js', 'core/base64.mjs', 'browser/minoarc-files.js', 'browser/minoarc-page.js', 'core/kinds.mjs', 'browser/minoarc-theme.css', 'core/text.mjs', 'core/tools.mjs', 'core/webmcp.mjs', 'node/build-tools.mjs', 'node/serve.mjs'];   // in the library's src/; lib/ keeps them flat
 export { libName };
 export const LIBRARY = path.resolve(ROOT, '..', 'library', 'src');
 

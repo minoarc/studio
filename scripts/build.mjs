@@ -12,34 +12,20 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { fillPage, moduleScript as sharedModuleScript } from '../lib/build-tools.mjs';
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 
 // An ES module of the shared library (lib/*.mjs, no imports) as a classic
-// script that sets globalThis[name] to an object of its exports.
-export function moduleScript(file, name) {
-  const names = [];
-  const body = read(file).split('\n').map((line) => {
-    if (/^\s*import\b/.test(line)) throw new Error(`${file}: imports are not joined here: "${line.trim()}"`);
-    const m = /^export (function|const|let|class) (\w+)/.exec(line);
-    if (m) { names.push(m[2]); return line.slice('export '.length); }
-    if (/^\s*export\b/.test(line)) throw new Error(`${file}: "${line.trim()}" is not a form scripts/build.mjs can join`);
-    return line;
-  }).join('\n');
-  return `globalThis.${name} = (() => {\n'use strict';\n${body}\nreturn { ${names.join(', ')} };\n})();\n`;
-}
+// script that sets globalThis[name] to an object of its exports (lib/build-tools.mjs).
+export const moduleScript = (file, name) => sharedModuleScript(ROOT, file, name);
 
-// The page with its placeholders filled; </ is written <\/ so nothing ends a script early.
+// The page with its placeholders filled (lib/build-tools.mjs); </ is written <\/ so nothing ends a script early.
 export function build() {
-  let html = read('page/index.html');
-  for (const [marker, text] of [['/*MINOARC_STORE*/', () => read('lib/minoarc-store.js')], ['/*MINOARC_ZIP*/', () => read('lib/zip.js')],
+  return fillPage(ROOT, 'page/index.html', [['/*MINOARC_STORE*/', () => read('lib/minoarc-store.js')], ['/*MINOARC_ZIP*/', () => read('lib/zip.js')],
     ['/*MINOARC_BASE64*/', () => moduleScript('lib/base64.mjs', 'MinoarcBase64')], ['/*MINOARC_KINDS*/', () => moduleScript('lib/kinds.mjs', 'MinoarcKinds')], ['/*MINOARC_TEXT*/', () => moduleScript('lib/text.mjs', 'MinoarcText')], ['/*MINOARC_TOOLS*/', () => moduleScript('lib/tools.mjs', 'MinoarcTools')], ['/*MINOARC_WEBMCP*/', () => moduleScript('lib/webmcp.mjs', 'MinoarcWebMcp')], ['/*MINOARC_FILES*/', () => read('lib/minoarc-files.js')], ['/*MINOARC_THEME*/', () => read('lib/minoarc-theme.css')],
-    ['/*RPRJ_JS*/', () => read('src/rprj.js')], ['/*APP_JS*/', () => read('page/app.js')]]) {
-    if (html.split(marker).length !== 2) throw new Error(`page/index.html must hold ${marker} once`);
-    html = html.replace(marker, () => text().replace(/<\//g, '<\\/'));
-  }
-  return html;
+    ['/*RPRJ_JS*/', () => read('src/rprj.js')], ['/*APP_JS*/', () => read('page/app.js')]]);
 }
 
 const direct = (() => { try { return fs.realpathSync(process.argv[1]) === fileURLToPath(import.meta.url); } catch { return false; } })();

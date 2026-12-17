@@ -14,7 +14,8 @@ await import('../lib/zip.js');
 await import('../src/rprj.js');
 const Z = globalThis.MinoarcZip, P = globalThis.MinoarcProjectFile;
 const { build } = await import('../scripts/build.mjs');
-const { FILES, LIBRARY, libName } = await import('../scripts/sync-library.mjs');
+const { FILES, LIBRARY } = await import('../scripts/sync-library.mjs');
+const { compareLibrary } = await import('../lib/build-tools.mjs');
 
 let passed = 0, failed = 0;
 async function test(name, f) {
@@ -179,8 +180,8 @@ await test('a shared ES module becomes a classic script with one global', async 
 
 await test('lib/ matches the shared library folder', () => {
   if (!fs.existsSync(LIBRARY)) { console.log(`  (skipped: ${LIBRARY} is not here)`); return; }
-  for (const f of FILES) assert.ok(Buffer.compare(fs.readFileSync(path.join(LIBRARY, f)), fs.readFileSync(path.join(ROOT, 'lib', libName(f)))) === 0,
-    `lib/${libName(f)} differs from ${path.join(LIBRARY, f)}: run npm run sync-library`);
+  for (const r of compareLibrary(ROOT, LIBRARY, FILES))
+    assert.ok(r.same, r.stray ? `${r.lib} is not one of the library files in scripts/sync-library.mjs` : `${r.lib} differs from ${path.join(LIBRARY, r.file)}: run npm run sync-library`);
 });
 
 console.log(`${passed} passed, ${failed} failed`);

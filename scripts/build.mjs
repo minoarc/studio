@@ -24,7 +24,7 @@ export const moduleScript = (file, name) => sharedModuleScript(ROOT, file, name)
 // The page with its placeholders filled (lib/build-tools.mjs); </ is written <\/ so nothing ends a script early.
 export function build() {
   return fillPage(ROOT, 'page/index.html', [['/*MINOARC_STORE*/', () => read('lib/minoarc-store.js')], ['/*MINOARC_ZIP*/', () => read('lib/zip.js')],
-    ['/*MINOARC_BASE64*/', () => moduleScript('lib/base64.mjs', 'MinoarcBase64')], ['/*MINOARC_KINDS*/', () => moduleScript('lib/kinds.mjs', 'MinoarcKinds')], ['/*MINOARC_TEXT*/', () => moduleScript('lib/text.mjs', 'MinoarcText')], ['/*MINOARC_TOOLS*/', () => moduleScript('lib/tools.mjs', 'MinoarcTools')], ['/*MINOARC_WEBMCP*/', () => moduleScript('lib/webmcp.mjs', 'MinoarcWebMcp')], ['/*MINOARC_FILES*/', () => read('lib/minoarc-files.js')], ['/*MINOARC_THEME*/', () => read('lib/minoarc-theme.css')],
+    ['/*MINOARC_BASE64*/', () => moduleScript('lib/base64.mjs', 'MinoarcBase64')], ['/*MINOARC_KINDS*/', () => moduleScript('lib/kinds.mjs', 'MinoarcKinds')], ['/*MINOARC_TEXT*/', () => moduleScript('lib/text.mjs', 'MinoarcText')], ['/*MINOARC_TOOLS*/', () => moduleScript('lib/tools.mjs', 'MinoarcTools')], ['/*MINOARC_WEBMCP*/', () => moduleScript('lib/webmcp.mjs', 'MinoarcWebMcp')], ['/*MINOARC_FILES*/', () => read('lib/minoarc-files.js')], ['/*MINOARC_PAGE*/', () => read('lib/minoarc-page.js')], ['/*MINOARC_THEME*/', () => read('lib/minoarc-theme.css')],
     ['/*RPRJ_JS*/', () => read('src/rprj.js')], ['/*APP_JS*/', () => read('page/app.js')]]);
 }
 

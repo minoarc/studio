@@ -551,7 +551,7 @@
   } catch (e) { api.webmcp = { form: null, tools: 0, error: e.message }; }
 
   // ---------------------------------------------------------------- start
-  M.open(() => status('A newer Minoarc page changed the project store: reload this page.', true))
+  M.open(() => status(MinoarcPage.NEWER_STORE, true))
     .then(() => reload())
     .then(() => {
       if (!ON_SITE) status(`Served from ${location.host || 'disk'}: these projects are this address's own, not the ones on minoarc.com; the Open links go to minoarc.com.`);

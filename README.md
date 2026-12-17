@@ -39,7 +39,7 @@ A Node package with no dependencies (Node 24.22.1 or later):
 npm test               # the tests
 npm run build          # dist/index.html
 npm run serve          # http://127.0.0.1:8000/
-npm run sync-library   # copy ../library/src files into lib/
+npm run sync-library   # copy ../library/src/core and browser files into lib/
 ```
 
 ## Licence

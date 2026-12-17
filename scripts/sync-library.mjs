@@ -14,7 +14,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 
 export const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
-export const FILES = ['browser/minoarc-store.js', 'browser/zip.js', 'core/base64.mjs', 'browser/minoarc-files.js', 'core/kinds.mjs', 'browser/minoarc-theme.css', 'core/text.mjs'];   // in the library's src/; lib/ keeps them flat
+export const FILES = ['browser/minoarc-store.js', 'browser/zip.js', 'core/base64.mjs', 'browser/minoarc-files.js', 'core/kinds.mjs', 'browser/minoarc-theme.css', 'core/text.mjs', 'core/tools.mjs', 'core/webmcp.mjs'];   // in the library's src/; lib/ keeps them flat
 export const libName = (f) => path.basename(f);
 export const LIBRARY = path.resolve(ROOT, '..', 'library', 'src');
 

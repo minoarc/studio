@@ -93,6 +93,9 @@
   footer { display: flex; gap: 12px; }
   footer #status { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   footer.error #status { color: var(--warn); }
+  footer #webmcp { font: 12.5px var(--mono); color: var(--vol); white-space: nowrap; }
+  footer #webmcp.error { color: var(--warn); }
+  footer #webmcp[hidden] { display: none; }
   footer #usage { font: 12.5px var(--mono); color: var(--inst); white-space: nowrap; }
 </style>
 </head>
@@ -123,6 +126,7 @@
 
 <footer>
   <span id="status">Ready.</span>
+  <span id="webmcp" hidden></span>
   <span id="usage" title="How much of this browser's storage minoarc.com uses, and how much it may use"></span>
 </footer>
 
@@ -188,8 +192,11 @@
     <p>Projects live in this browser's storage for minoarc.com, not on a server; nothing is uploaded. Clearing the site's data deletes them,
       so export the projects you care about now and then.</p>
     <h4>Scripts</h4>
-    <p>The same actions are functions of <code>document.minoarc.studio</code>, for scripts in the browser's console:
-      <code>await document.minoarc.studio.listProjects()</code>. Each takes one object and returns plain JSON.</p>
+    <p>The same actions are tools of <code>document.minoarc.studio</code>, for scripts in the browser's console:
+      <code>await document.minoarc.studio.listProjects()</code>. Each takes one object, checks it, and returns plain JSON:
+      listProjects, getProject, getFile, openProject, newProject, renameProject, addFile, deleteFile, deleteProject, exportProject and
+      importProject (files go in and out as base64). <code>document.minoarc.studio.tools</code> lists them with their inputs.</p>
+    <p>Where the browser has WebMCP, the same tools are offered to AI agents in this browser, and the status bar says so.</p>
   </div>
 </dialog>
 
@@ -198,6 +205,8 @@
 <script>/*MINOARC_BASE64*/</script>
 <script>/*MINOARC_KINDS*/</script>
 <script>/*MINOARC_TEXT*/</script>
+<script>/*MINOARC_TOOLS*/</script>
+<script>/*MINOARC_WEBMCP*/</script>
 <script>/*MINOARC_FILES*/</script>
 <script>/*RPRJ_JS*/</script>
 <script>/*APP_JS*/</script>

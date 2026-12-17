@@ -29,7 +29,7 @@ A Node package with no dependencies (Node 24.22.1 or later):
 | --- | --- |
 | `page/` | the page (`index.html`) and its code (`app.js`) |
 | `src/rprj.js` | the project file format (`.rprj`) |
-| `lib/` | copies of the shared library files: the store (`minoarc-store.js`), zip (`zip.js`) base64 (`base64.mjs`, an ES module the build inlines as the global `MinoarcBase64`), the file kinds and app addresses (`kinds.mjs`, inlined as `MinoarcKinds`; `src/rprj.js` takes its kinds from it), the text helpers (`text.mjs`, inlined as `MinoarcText`), the shared look (`minoarc-theme.css`, inlined before the page's own CSS) and saving and dropped files (`minoarc-files.js`); edited in the library folder, copied with `npm run sync-library` |
+| `lib/` | copies of the shared library files: the store (`minoarc-store.js`), zip (`zip.js`) base64 (`base64.mjs`, an ES module the build inlines as the global `MinoarcBase64`), the file kinds and app addresses (`kinds.mjs`, inlined as `MinoarcKinds`; `src/rprj.js` takes its kinds from it), the text helpers (`text.mjs`, inlined as `MinoarcText`), the tool table core (`tools.mjs`, as `MinoarcTools`) and WebMCP (`webmcp.mjs`, as `MinoarcWebMcp`), the shared look (`minoarc-theme.css`, inlined before the page's own CSS) and saving and dropped files (`minoarc-files.js`); edited in the library folder, copied with `npm run sync-library` |
 | `scripts/build.mjs` | builds `dist/index.html`, the page with every script inlined |
 | `scripts/serve.mjs` | serves `dist/` on `127.0.0.1` |
 | `test/` | the tests |

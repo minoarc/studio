@@ -160,9 +160,9 @@ await test('kinds and file names', () => {
 // ---------------------------------------------------------------- build and library
 await test('the build fills every placeholder and ends no script early', () => {
   const html = build();
-  for (const m of ['/*MINOARC_STORE*/', '/*MINOARC_ZIP*/', '/*MINOARC_BASE64*/', '/*MINOARC_KINDS*/', '/*MINOARC_TEXT*/', '/*MINOARC_FILES*/', '/*MINOARC_THEME*/', '/*RPRJ_JS*/', '/*APP_JS*/', '<!--FAVICON-->', '<!--LOGO-->']) assert.ok(!html.includes(m), m);
-  for (const g of ['globalThis.MinoarcStore', 'globalThis.MinoarcZip', 'globalThis.MinoarcBase64', 'globalThis.MinoarcKinds', 'globalThis.MinoarcText', 'globalThis.MinoarcFiles', 'globalThis.MinoarcProjectFile', 'document.minoarc.studio']) assert.ok(html.includes(g), g);
-  assert.equal((html.match(/<\/script>/g) || []).length, 8);
+  for (const m of ['/*MINOARC_STORE*/', '/*MINOARC_ZIP*/', '/*MINOARC_BASE64*/', '/*MINOARC_KINDS*/', '/*MINOARC_TEXT*/', '/*MINOARC_TOOLS*/', '/*MINOARC_WEBMCP*/', '/*MINOARC_FILES*/', '/*MINOARC_THEME*/', '/*RPRJ_JS*/', '/*APP_JS*/', '<!--FAVICON-->', '<!--LOGO-->']) assert.ok(!html.includes(m), m);
+  for (const g of ['globalThis.MinoarcStore', 'globalThis.MinoarcZip', 'globalThis.MinoarcBase64', 'globalThis.MinoarcKinds', 'globalThis.MinoarcText', 'globalThis.MinoarcTools', 'globalThis.MinoarcWebMcp', 'globalThis.MinoarcFiles', 'globalThis.MinoarcProjectFile', 'document.minoarc.studio']) assert.ok(html.includes(g), g);
+  assert.equal((html.match(/<\/script>/g) || []).length, 10);
   const theme = html.indexOf('The Minoarc look that every page shares');
   assert.ok(theme > 0 && html.indexOf('<style>', theme) > theme, 'the shared theme comes before the page\'s own style');
 });

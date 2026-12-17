@@ -457,52 +457,98 @@
 
   // ---------------------------------------------------------------- the API: document.minoarc.studio
   const fileInfo = (f) => ({ id: f.id, kind: f.kind, name: f.name, fileName: f.fileName, size: f.bytes ? f.bytes.length : 0, dirty: !!f.dirty, created: f.created, updated: f.updated });
-  const need = (v, what) => { if (typeof v !== 'string' || !v.trim()) throw new Error(`${what} is required (a string).`); return v.trim(); };
   const toB64 = MinoarcBase64.bytesToBase64;                    // lib/base64.mjs
-  const fromB64 = (s) => MinoarcBase64.base64ToBytes(need(s, 'data'), 'data');
-  const api = {
-    async listProjects() {
-      const list = await M.listProjects();
-      return Promise.all(list.map(async (p) => ({ id: p.id, name: p.name, created: p.created, updated: p.updated, files: await M.countFiles(p.id) })));
-    },
-    async getProject({ id } = {}) {
-      const p = await M.getProject(need(id, 'id'));
-      if (!p) throw new Error(`There is no project ${id} in this browser.`);
-      const list = (await M.listFiles(p.id)).sort((a, b) => a.created - b.created);
-      return { id: p.id, name: p.name, created: p.created, updated: p.updated,
-        files: list.map((f) => Object.assign(fileInfo(f), KINDS[f.kind] ? { url: appUrl(f.kind, p.id, f.id) } : {})) };
-    },
-    async openProject({ id } = {}) { await reload(); select(need(id, 'id')); if (!current) throw new Error(`There is no project ${id} in this browser.`); return { id: current.id, name: current.name }; },
-    async newProject({ name } = {}) { const p = await newProject(need(name, 'name')); return { id: p.id, name: p.name }; },
-    async renameProject({ id, name } = {}) { const p = await M.renameProject(need(id, 'id'), need(name, 'name')); await reload(); return { id: p.id, name: p.name }; },
-    async deleteProject({ id } = {}) {
-      const p = await M.getProject(need(id, 'id'));
-      if (!p) throw new Error(`There is no project ${id} in this browser.`);
-      await M.deleteProject(p.id);
-      if (view.project === p.id) { view.project = ''; keepAddress(); }
-      await reload();
-      return { id: p.id, deleted: true };
-    },
-    async deleteFile({ id } = {}) {
-      const f = await M.getFile(need(id, 'id'));
-      if (!f) throw new Error(`There is no file ${id} in this browser.`);
-      await M.deleteFile(f.id); await reload();
-      return { id: f.id, deleted: true };
-    },
-    async exportProject({ id } = {}) {
-      const { project, bytes } = await exportBytes(need(id, 'id'));
-      return { fileName: P.projectFileName(project), size: bytes.length, data: toB64(bytes) };
-    },
-    async importProject({ data, mode } = {}) {
-      if (mode !== undefined && mode !== 'copy' && mode !== 'replace') throw new Error('mode is "copy" or "replace".');
-      const read = await P.readProject(fromB64(data));
-      const p = await writeImport(read, mode || 'copy');
-      view.project = p.id; keepAddress(); await reload();
-      return { id: p.id, name: p.name, files: read.files.length, skipped: read.skipped };
-    },
-  };
+  const fromB64 = (s) => MinoarcBase64.base64ToBytes(s, 'data');
+  const projectOf = async (id) => { const p = await M.getProject(id); if (!p) throw new Error(`There is no project ${id} in this browser.`); return p; };
+  const fileOf = async (id) => { const f = await M.getFile(id); if (!f) throw new Error(`There is no file ${id} in this browser.`); return f; };
+
+  // The tool table (lib/tools.mjs): the same tools for scripts in the console
+  // and, through WebMCP, for AI agents in this browser.
+  const S = MinoarcTools.schema;
+  const ID = (what) => S.str(`The ${what}'s id: 8 letters and digits, as listProjects or getProject gives it.`, { maxLength: 64 });
+  const NAME = S.str('A name, at most 120 characters.', { maxLength: 120 });
+  const DATA = S.str('The bytes, as base64 (a data: URL works too).', { maxLength: 64 << 20 });
+  const TOOLS = [
+    { name: 'listProjects', title: 'List the projects', readOnly: true,
+      description: 'The projects kept in this browser: each one\'s id, name, when it was made and changed, and how many files of each kind it holds. Start here.',
+      inputSchema: S.obj({}),
+      run: async () => ({ projects: await Promise.all((await M.listProjects()).map(async (p) => ({ id: p.id, name: p.name, created: p.created, updated: p.updated, files: await M.countFiles(p.id) }))) }) },
+    { name: 'getProject', title: 'Get a project', readOnly: true,
+      description: 'One project and its files: each file\'s id, kind (song or graphics), name, file name, size, whether it has changes not saved to disk, and the address that opens it in its app.',
+      inputSchema: S.obj({ id: ID('project') }, ['id']),
+      run: async ({ id }) => {
+        const p = await projectOf(id), list = (await M.listFiles(p.id)).sort((a, b) => a.created - b.created);
+        return { id: p.id, name: p.name, created: p.created, updated: p.updated,
+          files: list.map((f) => Object.assign(fileInfo(f), KINDS[f.kind] ? { url: appUrl(f.kind, p.id, f.id) } : {})) };
+      } },
+    { name: 'getFile', title: 'Get a file', readOnly: true,
+      description: 'One file of a project with its bytes (a .rsng song or .rgfx graphics file) as base64.',
+      inputSchema: S.obj({ id: ID('file') }, ['id']),
+      run: async ({ id }) => { const f = await fileOf(id); return Object.assign(fileInfo(f), { project: f.project, data: toB64(f.bytes || new Uint8Array(0)) }); } },
+    { name: 'openProject', title: 'Show a project', readOnly: true, bare: true,
+      description: 'Shows the project on this page, as clicking it in the list does. Changes nothing.',
+      inputSchema: S.obj({ id: ID('project') }, ['id']),
+      run: async ({ id }) => { await reload(); select(id); if (!current) throw new Error(`There is no project ${id} in this browser.`); return { id: current.id, name: current.name }; } },
+    { name: 'newProject', title: 'Make a project',
+      description: 'Makes a new, empty project in this browser and shows it. Voices and Pixels can then add songs and graphics to it.',
+      inputSchema: S.obj({ name: NAME }, ['name']),
+      run: async ({ name }) => { const p = await newProject(name); return { id: p.id, name: p.name }; } },
+    { name: 'renameProject', title: 'Rename a project',
+      description: 'Gives a project a new name.',
+      inputSchema: S.obj({ id: ID('project'), name: NAME }, ['id', 'name']),
+      run: async ({ id, name }) => { const p = await M.renameProject(id, name.trim() || name); return { id: p.id, name: p.name }; } },
+    { name: 'addFile', title: 'Add a file',
+      description: 'Copies a song (.rsng) or graphics file (.rgfx) into a project as a new file. The kind comes from the file name\'s extension.',
+      inputSchema: S.obj({ project: ID('project'), fileName: S.str('The file name, ending in .rsng or .rgfx.', { maxLength: 120 }), data: DATA }, ['project', 'fileName', 'data']),
+      run: async ({ project, fileName, data }) => {
+        const p = await projectOf(project), kind = P.kindOfFileName(fileName);
+        if (!kind) throw new Error(`${fileName} is not a song (.rsng) or graphics file (.rgfx).`);
+        const name = fileName.replace(/\.[^.]+$/, '') || fileName;
+        const f = await M.putFile({ project: p.id, kind, name, fileName: P.safeFileName(fileName, 'file' + KINDS[kind].ext), bytes: fromB64(data), dirty: false, view: {}, handle: null });
+        return { id: f.id, kind, name, project: p.id, url: appUrl(kind, p.id, f.id) };
+      } },
+    { name: 'deleteFile', title: 'Delete a file',
+      description: 'Deletes one file from its project in this browser. It cannot be undone: getFile first to keep a copy.',
+      inputSchema: S.obj({ id: ID('file') }, ['id']),
+      run: async ({ id }) => { const f = await fileOf(id); await M.deleteFile(f.id); return { id: f.id, deleted: true }; } },
+    { name: 'deleteProject', title: 'Delete a project',
+      description: 'Deletes a project and all its files from this browser. It cannot be undone: exportProject first to keep a copy.',
+      inputSchema: S.obj({ id: ID('project') }, ['id']),
+      run: async ({ id }) => {
+        const p = await projectOf(id);
+        await M.deleteProject(p.id);
+        if (view.project === p.id) { view.project = ''; keepAddress(); }
+        return { id: p.id, deleted: true };
+      } },
+    { name: 'exportProject', title: 'Export a project', readOnly: true,
+      description: 'The whole project as one .rprj project file (a zip archive of its songs and graphics), as base64, with the file name to save it under.',
+      inputSchema: S.obj({ id: ID('project') }, ['id']),
+      run: async ({ id }) => { const { project, bytes } = await exportBytes(id); return { fileName: P.projectFileName(project), size: bytes.length, data: toB64(bytes) }; } },
+    { name: 'importProject', title: 'Import a project',
+      description: 'Adds the project in a .rprj project file to this browser. When the project is already here, mode "copy" (the default) adds it as a copy with new ids; "replace" deletes the one here first.',
+      inputSchema: S.obj({ data: DATA, mode: S.str('"copy" (default) or "replace".', { enum: ['copy', 'replace'] }) }, ['data']),
+      run: async ({ data, mode }) => {
+        M.persist();
+        const read = await P.readProject(fromB64(data));
+        const p = await writeImport(read, mode || 'copy');
+        view.project = p.id; keepAddress();
+        return { id: p.id, name: p.name, files: read.files.length, skipped: read.skipped };
+      } },
+  ];
+  const api = MinoarcTools.makeToolApi({ tools: TOOLS, version: 1, app: 'studio',
+    async transaction(name, run) { const out = await run(); await reload(); return out; } });
+  api.webmcp = { form: null, tools: 0 };
   document.minoarc = document.minoarc || {};
   document.minoarc.studio = api;
+  // WebMCP, where the browser has it (lib/webmcp.mjs): the same tools offered to AI agents.
+  try {
+    const w = MinoarcWebMcp.registerWebMcp(api, { window, navigator, document });
+    api.webmcp = { form: w.form, tools: w.tools, unregister: w.unregister };
+    if (w.form) {
+      $('webmcp').textContent = `WebMCP: ${w.tools} tools`; $('webmcp').title = `AI agents in this browser can use the studio's tools (${w.form}): F1, Scripts.`; $('webmcp').hidden = false;
+      w.ready.catch((e) => { api.webmcp.error = e.message; $('webmcp').textContent = 'WebMCP: registering failed'; $('webmcp').title = e.message; $('webmcp').classList.add('error'); });
+    }
+  } catch (e) { api.webmcp = { form: null, tools: 0, error: e.message }; }
 
   // ---------------------------------------------------------------- start
   M.open(() => status('A newer Minoarc page changed the project store: reload this page.', true))

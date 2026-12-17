@@ -34,7 +34,7 @@ export function moduleScript(file, name) {
 export function build() {
   let html = read('page/index.html');
   for (const [marker, text] of [['/*MINOARC_STORE*/', () => read('lib/minoarc-store.js')], ['/*MINOARC_ZIP*/', () => read('lib/zip.js')],
-    ['/*MINOARC_BASE64*/', () => moduleScript('lib/base64.mjs', 'MinoarcBase64')], ['/*MINOARC_KINDS*/', () => moduleScript('lib/kinds.mjs', 'MinoarcKinds')], ['/*MINOARC_TEXT*/', () => moduleScript('lib/text.mjs', 'MinoarcText')], ['/*MINOARC_FILES*/', () => read('lib/minoarc-files.js')], ['/*MINOARC_THEME*/', () => read('lib/minoarc-theme.css')],
+    ['/*MINOARC_BASE64*/', () => moduleScript('lib/base64.mjs', 'MinoarcBase64')], ['/*MINOARC_KINDS*/', () => moduleScript('lib/kinds.mjs', 'MinoarcKinds')], ['/*MINOARC_TEXT*/', () => moduleScript('lib/text.mjs', 'MinoarcText')], ['/*MINOARC_TOOLS*/', () => moduleScript('lib/tools.mjs', 'MinoarcTools')], ['/*MINOARC_WEBMCP*/', () => moduleScript('lib/webmcp.mjs', 'MinoarcWebMcp')], ['/*MINOARC_FILES*/', () => read('lib/minoarc-files.js')], ['/*MINOARC_THEME*/', () => read('lib/minoarc-theme.css')],
     ['/*RPRJ_JS*/', () => read('src/rprj.js')], ['/*APP_JS*/', () => read('page/app.js')]]) {
     if (html.split(marker).length !== 2) throw new Error(`page/index.html must hold ${marker} once`);
     html = html.replace(marker, () => text().replace(/<\//g, '<\\/'));

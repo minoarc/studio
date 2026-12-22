@@ -77,6 +77,7 @@ const files = [
   { id: '7mwd4c1z', project: project.id, kind: 'song', name: 'Theme', fileName: 'theme.rsng', bytes: enc('RSNG theme'), dirty: true, view: { row: 4 }, handle: null, created: 1765000001000, updated: 1765000002000 },
   { id: 'p0v8n6ts', project: project.id, kind: 'graphics', name: 'Hero', fileName: 'hero.rgfx', bytes: enc('RGFX hero'), dirty: false, view: { zoom: 8 }, handle: {}, created: 1765000003000, updated: 1765000004000 },
   { id: 'aaaaaaaa', project: project.id, kind: 'song', name: 'Theme 2', fileName: 'theme.rsng', bytes: enc('RSNG other'), view: {}, created: 1765000005000, updated: 1765000006000 },
+  { id: 'cccccccc', project: project.id, kind: 'layer', name: 'World', fileName: 'world.rlay', bytes: enc('RLAY'), view: {}, created: 1765000007000, updated: 1765000008000 },
   { id: 'bbbbbbbb', project: project.id, kind: 'level', name: 'Level 1', fileName: 'one.rlvl', bytes: enc('LVL'), view: {}, created: 1765000007000, updated: 1765000008000 },
 ];
 
@@ -96,7 +97,7 @@ await test('a project goes out and comes back the same', async () => {
 
 await test('the archive is laid out by kind, with a readable list', async () => {
   const names = (await Z.unzip(await P.exportProject(project, files))).map((e) => e.name);
-  assert.deepEqual(names, ['minoarc-project.json', 'songs/theme.rsng', 'graphics/hero.rgfx', 'songs/theme (2).rsng', 'level/one.rlvl']);
+  assert.deepEqual(names, ['minoarc-project.json', 'songs/theme.rsng', 'graphics/hero.rgfx', 'songs/theme (2).rsng', 'layers/world.rlay', 'level/one.rlvl']);
   const man = JSON.parse(new TextDecoder().decode((await Z.unzip(await P.exportProject(project, files)))[0].bytes));
   assert.equal(man.format, 'minoarc-project');
   assert.equal(man.version, 1);
@@ -150,6 +151,8 @@ await test('readProject refuses a bad kind', async () => {
 await test('kinds and file names', () => {
   assert.equal(P.kindOfFileName('Theme.RSNG'), 'song');
   assert.equal(P.kindOfFileName('hero.rgfx'), 'graphics');
+  assert.equal(P.kindOfFileName('world.RLAY'), 'layer');
+  assert.equal(MinoarcKinds.appUrl('layer', { project: 'abc', file: 'def' }), 'https://minoarc.com/layers/?project=abc&layer=def');
   assert.equal(P.kindOfFileName('notes.txt'), null);
   assert.equal(P.safeFileName('a/b\\c:d', 'x'), 'a_b_c_d');
   assert.equal(P.safeFileName('...', 'x'), 'x');

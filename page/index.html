@@ -58,6 +58,7 @@
   table.files .none td { color: var(--faint); text-align: center; padding: 14px; }
   .kind { font: 11.5px var(--mono); padding: 1px 6px; border-radius: 4px; border: 1px solid currentColor; white-space: nowrap; }
   .kind.song { color: var(--vol); }
+  .kind.layer { color: var(--inst); }
   .kind.graphics { color: var(--raw); }
   .kind.other { color: var(--dim); }
   .dirty { color: var(--fx); font-weight: 700; margin-left: 4px; }
@@ -108,7 +109,8 @@
   <button class="q" data-help="import" aria-label="About project files">?</button>
   <span class="grow"></span>
   <a class="btn" id="go-voices" target="minoarc-voices" title="Open Voices, the song editor">Voices ↗</a>
-  <a class="btn" id="go-pixels" target="minoarc-pixels" title="Open Pixels, the sprite and tile editor">Pixels ↗</a>
+  <a class="btn" id="go-pixels" target="minoarc-pixels" title="Open Pixels, the pixel graphics editor">Pixels ↗</a>
+  <a class="btn" id="go-layers" target="minoarc-layers" title="Open Layers, the tile map editor">Layers ↗</a>
   <div class="sep"></div>
   <button id="help-open" title="How the studio works (F1)">Help</button>
 </header>
@@ -129,13 +131,13 @@
 </footer>
 
 <div id="pop" class="pop" hidden role="tooltip"></div>
-<div id="drop" class="drop" hidden>Drop a project file (.rprj) to import it, or songs and graphics to add them</div>
-<input type="file" id="add-file" accept=".rsng,.rgfx" multiple class="sr" tabindex="-1">
+<div id="drop" class="drop" hidden>Drop a project file (.rprj) to import it, or songs, graphics and layers to add them</div>
+<input type="file" id="add-file" accept=".rsng,.rgfx,.rlay" multiple class="sr" tabindex="-1">
 
 <dialog id="d-name" class="small">
   <form method="dialog" id="f-name">
     <h3 id="dn-title">New project</h3>
-    <p class="sub" id="dn-sub">A project keeps songs and graphics together in this browser. Give it a name.</p>
+    <p class="sub" id="dn-sub">A project keeps songs, graphics and layers together in this browser. Give it a name.</p>
     <input type="text" id="dn-input" maxlength="200" placeholder="My project" autocomplete="off" required>
     <div class="row end">
       <button type="button" value="cancel" id="dn-cancel">Cancel</button>
@@ -173,18 +175,18 @@
   <h3>Minoarc studio</h3>
   <div class="body">
     <p>The studio keeps track of your Minoarc <b>projects</b>. A project is a named folder of work, kept in this browser: the songs you make in the
-      <a id="h-voices" target="minoarc-voices">Voices</a> and the graphics you make in <a id="h-pixels" target="minoarc-pixels">Pixels</a>.
+      <a id="h-voices" target="minoarc-voices">Voices</a>, the graphics you make in <a id="h-pixels" target="minoarc-pixels">Pixels</a> and the tile layers you make in <a id="h-layers" target="minoarc-layers">Layers</a>.
       Every Minoarc page on minoarc.com sees the same projects.</p>
     <h4>Projects</h4>
     <p><b>New project</b> makes an empty one. Pick a project on the left to see its files. <b>Rename</b> changes its name; <b>Delete</b> removes it
       and every file in it from this browser, after offering to export it first.</p>
     <h4>Files</h4>
     <p>Each file has an <b>Open in …</b> button that opens it in the page that edits it. <b>Download</b> saves one file to disk as it is.
-      <b>Add files…</b> (or dropping files on the page) copies <code>.rsng</code> songs and <code>.rgfx</code> graphics from disk into the project.
+      <b>Add files…</b> (or dropping files on the page) copies <code>.rsng</code> songs, <code>.rgfx</code> graphics and <code>.rlay</code> layers from disk into the project.
       A <span class="dirty" style="margin:0">•</span> marks a file changed since it was last saved to disk.</p>
     <h4>Export and import</h4>
     <p><b>Export</b> saves a whole project as one <code>.rprj</code> file: a zip archive with a <code>minoarc-project.json</code> list and the files in
-      <code>songs/</code> and <code>graphics/</code>. <b>Import…</b> reads one back, here or in another browser. A project that is already here
+      <code>songs/</code>, <code>graphics/</code> and <code>layers/</code>. <b>Import…</b> reads one back, here or in another browser. A project that is already here
       can be imported as a copy or replace the one here.</p>
     <h4>Where the work is kept</h4>
     <p>Projects live in this browser's storage for minoarc.com, not on a server; nothing is uploaded. Clearing the site's data deletes them,

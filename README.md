@@ -7,13 +7,14 @@ uploaded.
 **Live:** https://minoarc.com/studio/
 
 - Make, rename and delete **projects**: named folders that hold songs from the
-  [Voices](https://minoarc.com/voices/) and graphics from
-  [Pixels](https://minoarc.com/pixels/).
+  [Voices](https://minoarc.com/voices/) graphics from
+  [Pixels](https://minoarc.com/pixels/) and reusable tile layers from
+  [Layers](https://minoarc.com/layers/).
 - See each project's files and **open** them in the page that edits them
-  (`/voices/?project=…&song=…`, `/pixels/?project=…&graphics=…`).
+  (`/voices/?project=…&song=…`, `/pixels/?project=…&graphics=…`, `/layers/?project=…&layer=…`).
 - **Export** a whole project as one `.rprj` file (a zip archive) and
   **import** it again, here or in another browser ([docs/rprj.md](docs/rprj.md)).
-- Add `.rsng` and `.rgfx` files from disk, download single files.
+- Add `.rsng`, `.rgfx` and `.rlay` files from disk, download single files.
 - Scripts in the browser's console: `document.minoarc.studio`
   (`listProjects`, `getProject`, `openProject`, `newProject`, `renameProject`,
   `deleteProject`, `deleteFile`, `exportProject`, `importProject`).

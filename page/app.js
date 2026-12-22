@@ -107,8 +107,8 @@
     if (!current) {
       c.innerHTML = `<div class="empty">
         <h3>${projects.length ? 'Pick a project' : 'No projects yet'}</h3>
-        <p>${projects.length ? 'Choose a project on the left to see its songs and graphics, or start a new one.'
-          : 'A project keeps the songs you make in Voices and the graphics you make in Pixels together, in this browser.'}</p>
+        <p>${projects.length ? 'Choose a project on the left to see its songs, graphics and layers, or start a new one.'
+          : 'A project keeps the songs you make in Voices, the graphics you make in Pixels and the layers you make in Layers together, in this browser.'}</p>
         ${view.project ? `<p class="meta">There is no project ${esc(view.project)} in this browser.</p>` : ''}
         <div class="row"><button class="add primary" data-act="new">New project</button><button class="add" data-act="import">Import…</button></div>
       </div>`;
@@ -135,7 +135,7 @@
       <div class="card">
         <h2 style="margin-top:0">Files ${kindsFilter()}
           <span style="flex:1"></span>
-          <button class="small add" data-act="add" title="Copy songs (.rsng) and graphics (.rgfx) from disk into this project">Add files…</button>
+          <button class="small add" data-act="add" title="Copy songs (.rsng), graphics (.rgfx) and layers (.rlay) from disk into this project">Add files…</button>
           <button class="q" data-help="add" aria-label="About adding files">?</button>
         </h2>
         <table class="files">
@@ -210,7 +210,7 @@
     return p;
   }
 
-  // Files from disk (.rsng, .rgfx) into a project, each as a new file.
+  // Files from disk (.rsng, .rgfx, .rlay) into a project, each as a new file.
   async function addFiles(projectId, list) {
     let n = 0;
     const skipped = [];
@@ -251,7 +251,7 @@
   }
 
   async function askNewProject() {
-    const name = await askName({ title: 'New project', sub: 'A project keeps songs and graphics together in this browser. Give it a name.', ok: 'Create project', okClass: 'add' });
+    const name = await askName({ title: 'New project', sub: 'A project keeps songs, graphics and layers together in this browser. Give it a name.', ok: 'Create project', okClass: 'add' });
     if (!name) return;
     const p = await newProject(name);
     status(`Made the project ${p.name}.`);
@@ -360,10 +360,10 @@
   // ---------------------------------------------------------------- help popups
   const HELP = {
     import: `<b>Import…</b> reads a project file (<code>.rprj</code>) made by <b>Export</b>, from this or another browser, and adds the project here
-      with all its songs and graphics. If the project is already here, you choose between a copy and replacing it.`,
+      with all its songs, graphics and layers. If the project is already here, you choose between a copy and replacing it.`,
     export: `<b>Export…</b> saves the whole project as one <code>.rprj</code> file: a zip archive holding <code>minoarc-project.json</code>
-      (the project and its file list) and every file, in <code>songs/</code> and <code>graphics/</code>. Any zip tool can open it.`,
-    add: `<b>Add files…</b> copies songs (<code>.rsng</code>) and graphics (<code>.rgfx</code>) from disk into this project, each as a new file.
+      (the project and its file list) and every file, in <code>songs/</code>, <code>graphics/</code> and <code>layers/</code>. Any zip tool can open it.`,
+    add: `<b>Add files…</b> copies songs (<code>.rsng</code>), graphics (<code>.rgfx</code>) and layers (<code>.rlay</code>) from disk into this project, each as a new file.
       You can also drop them on the page.`,
   };
   function showHelp(btn) {
@@ -394,7 +394,7 @@
     if (!current || !list.length) return;
     const r = await addFiles(current.id, list);
     await reload();
-    status(`Added ${plural(r.added, 'file')} to ${current.name}.` + (r.skipped.length ? ` Left out (not .rsng or .rgfx): ${r.skipped.join(', ')}.` : ''), r.skipped.length > 0);
+    status(`Added ${plural(r.added, 'file')} to ${current.name}.` + (r.skipped.length ? ` Left out (not .rsng, .rgfx or .rlay): ${r.skipped.join(', ')}.` : ''), r.skipped.length > 0);
   });
   $('search').value = view.search;
   $('search').oninput = () => { view.search = $('search').value; keepAddress(); drawList(); };
@@ -434,21 +434,21 @@
     drawProject();
   });
 
-  for (const [id, kind] of [['go-voices', 'song'], ['go-pixels', 'graphics'], ['h-voices', 'song'], ['h-pixels', 'graphics']]) $(id).href = appUrl(kind);
+  for (const [id, kind] of [['go-voices', 'song'], ['go-pixels', 'graphics'], ['h-voices', 'song'], ['h-pixels', 'graphics'], ['go-layers', 'layer'], ['h-layers', 'layer']]) $(id).href = appUrl(kind);
   const help = $('help');
   $('help-open').onclick = () => help.showModal();
   $('help-close').onclick = () => help.close();
   document.addEventListener('keydown', (e) => { if (e.key === 'F1') { e.preventDefault(); help.open ? help.close() : help.showModal(); } });
 
-  // Dropping files: a project file is imported; songs and graphics go into the open project.
+  // Dropping files: a project file is imported; songs, graphics and layers go into the open project.
   MinoarcFiles.onDrop(run(async (list) => {
     const proj = list.filter((f) => /\.(rprj|zip)$/i.test(f.name)), rest = list.filter((f) => !proj.includes(f));
     for (const f of proj) await askImport(f);
     if (rest.length) {
-      if (!current) { status('Pick or make a project first, then drop songs and graphics on it.', true); return; }
+      if (!current) { status('Pick or make a project first, then drop songs, graphics and layers on it.', true); return; }
       const r = await addFiles(current.id, rest);
       await reload();
-      status(`Added ${plural(r.added, 'file')} to ${current.name}.` + (r.skipped.length ? ` Left out (not .rsng or .rgfx): ${r.skipped.join(', ')}.` : ''), r.skipped.length > 0);
+      status(`Added ${plural(r.added, 'file')} to ${current.name}.` + (r.skipped.length ? ` Left out (not .rsng, .rgfx or .rlay): ${r.skipped.join(', ')}.` : ''), r.skipped.length > 0);
     }
   }), { onEnter: () => { $('drop').hidden = false; }, onLeave: () => { $('drop').hidden = true; } });
 
@@ -474,7 +474,7 @@
       inputSchema: S.obj({}),
       run: async () => ({ projects: await Promise.all((await M.listProjects()).map(async (p) => ({ id: p.id, name: p.name, created: p.created, updated: p.updated, files: await M.countFiles(p.id) }))) }) },
     { name: 'getProject', title: 'Get a project', readOnly: true,
-      description: 'One project and its files: each file\'s id, kind (song or graphics), name, file name, size, whether it has changes not saved to disk, and the address that opens it in its app.',
+      description: 'One project and its files: each file\'s id, kind (song, graphics or layer), name, file name, size, whether it has changes not saved to disk, and the address that opens it in its app.',
       inputSchema: S.obj({ id: ID('project') }, ['id']),
       run: async ({ id }) => {
         const p = await projectOf(id), list = (await M.listFiles(p.id)).sort((a, b) => a.created - b.created);
@@ -482,7 +482,7 @@
           files: list.map((f) => Object.assign(fileInfo(f), KINDS[f.kind] ? { url: appUrl(f.kind, p.id, f.id) } : {})) };
       } },
     { name: 'getFile', title: 'Get a file', readOnly: true,
-      description: 'One file of a project with its bytes (a .rsng song or .rgfx graphics file) as base64.',
+      description: 'One file of a project with its bytes (a .rsng song, .rgfx graphics file or .rlay layer) as base64.',
       inputSchema: S.obj({ id: ID('file') }, ['id']),
       run: async ({ id }) => { const f = await fileOf(id); return Object.assign(fileInfo(f), { project: f.project, data: toB64(f.bytes || new Uint8Array(0)) }); } },
     { name: 'openProject', title: 'Show a project', readOnly: true, bare: true,
@@ -490,7 +490,7 @@
       inputSchema: S.obj({ id: ID('project') }, ['id']),
       run: async ({ id }) => { await reload(); select(id); if (!current) throw new Error(`There is no project ${id} in this browser.`); return { id: current.id, name: current.name }; } },
     { name: 'newProject', title: 'Make a project',
-      description: 'Makes a new, empty project in this browser and shows it. Voices and Pixels can then add songs and graphics to it.',
+      description: 'Makes a new, empty project in this browser and shows it. Voices, Pixels and Layers can then add songs, graphics and layers to it.',
       inputSchema: S.obj({ name: NAME }, ['name']),
       run: async ({ name }) => { const p = await newProject(name); return { id: p.id, name: p.name }; } },
     { name: 'renameProject', title: 'Rename a project',
@@ -498,11 +498,11 @@
       inputSchema: S.obj({ id: ID('project'), name: NAME }, ['id', 'name']),
       run: async ({ id, name }) => { const p = await M.renameProject(id, name.trim() || name); return { id: p.id, name: p.name }; } },
     { name: 'addFile', title: 'Add a file',
-      description: 'Copies a song (.rsng) or graphics file (.rgfx) into a project as a new file. The kind comes from the file name\'s extension.',
-      inputSchema: S.obj({ project: ID('project'), fileName: S.str('The file name, ending in .rsng or .rgfx.', { maxLength: 120 }), data: DATA }, ['project', 'fileName', 'data']),
+      description: 'Copies a song (.rsng), graphics file (.rgfx) or layer (.rlay) into a project as a new file. The kind comes from the file name\'s extension.',
+      inputSchema: S.obj({ project: ID('project'), fileName: S.str('The file name, ending in .rsng, .rgfx or .rlay.', { maxLength: 120 }), data: DATA }, ['project', 'fileName', 'data']),
       run: async ({ project, fileName, data }) => {
         const p = await projectOf(project), kind = P.kindOfFileName(fileName);
-        if (!kind) throw new Error(`${fileName} is not a song (.rsng) or graphics file (.rgfx).`);
+        if (!kind) throw new Error(`${fileName} is not a song (.rsng), graphics file (.rgfx) or layer (.rlay).`);
         const name = fileName.replace(/\.[^.]+$/, '') || fileName;
         const f = await M.putFile({ project: p.id, kind, name, fileName: P.safeFileName(fileName, 'file' + KINDS[kind].ext), bytes: fromB64(data), dirty: false, view: {}, handle: null });
         return { id: f.id, kind, name, project: p.id, url: appUrl(kind, p.id, f.id) };
@@ -521,7 +521,7 @@
         return { id: p.id, deleted: true };
       } },
     { name: 'exportProject', title: 'Export a project', readOnly: true,
-      description: 'The whole project as one .rprj project file (a zip archive of its songs and graphics), as base64, with the file name to save it under.',
+      description: 'The whole project as one .rprj project file (a zip archive of its songs, graphics and layers), as base64, with the file name to save it under.',
       inputSchema: S.obj({ id: ID('project') }, ['id']),
       run: async ({ id }) => { const { project, bytes } = await exportBytes(id); return { fileName: P.projectFileName(project), size: bytes.length, data: toB64(bytes) }; } },
     { name: 'importProject', title: 'Import a project',

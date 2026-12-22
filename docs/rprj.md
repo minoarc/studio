@@ -9,7 +9,8 @@ Space game.rprj
 ├── minoarc-project.json      the project and its file list
 ├── songs/title.rsng          kind "song"     (Voices)
 ├── songs/boss.rsng
-└── graphics/hero.rgfx        kind "graphics" (Pixels)
+├── graphics/hero.rgfx        kind "graphics" (Pixels)
+└── layers/ground.rlay        kind "layer"    (Layers)
 ```
 
 Files of a kind the studio does not know are kept in a folder named after
@@ -37,7 +38,7 @@ the kind, so a newer page's files survive a trip through an older studio.
 | `project` | the store's project record (`id`, `name`, `created`, `updated`) |
 | `files[]` | each file record of the store without `bytes`, `dirty` and `handle`, plus `path`: where its bytes are in the archive |
 
-The bytes of each file are exactly the file as saved to disk (`.rsng`, `.rgfx`).
+The bytes of each file are exactly the file as saved to disk (`.rsng`, `.rgfx`, `.rlay`).
 A disk handle (`handle`) is never exported; `dirty` is cleared on import.
 
 ## Import
